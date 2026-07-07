@@ -173,4 +173,45 @@ export const NUMBERS_TRICKS = [
       { title: 'Design a CDN', diff: 'M' },
     ],
   },
+  {
+    id: 'numbers/cost-awareness',
+    name: 'Cloud cost instincts',
+    when: 'The staff-flavored follow-up: "roughly what does this cost, and what dominates?"',
+    code: [
+      'egress {{bandwidth}} dominates media systems (~$0.05-0.09/GB) —',
+      '  CDN offload is a COST feature, not just latency',
+      'storage tiers: hot SSD DB ~$0.10+/GB-mo · S3 ~{{$0.02}} · glacier ~$0.004',
+      '  → lifecycle old data {{downward}} automatically',
+      'compute: reserved/committed ≈ {{half}} of on-demand — for steady load',
+      'a cache isn’t only speed: 90% hit rate = 10× fewer DB {{replicas}}',
+      'quick sanity: 1 PB in S3 ≈ ${{20k}}/mo before egress',
+    ],
+    trade: {
+      pros: 'Cost-shaped thinking separates staff answers from correct-but-expensive ones',
+      cons: 'Exact prices drift — reason in ratios and orders of magnitude',
+    },
+    gotchas: [
+      '"Store video in the DB vs S3" is a 5-10× cost error before it is an architecture error — say both',
+      'Cross-AZ/region traffic is billed too — chatty microservices have a literal price',
+      'The senior close: "I’d also lifecycle cold data to object storage — cuts storage cost ~5×"',
+    ],
+    quiz: [
+      {
+        q: 'For a video platform, the dominating cloud cost is usually…',
+        options: [
+          'Compute for the API tier',
+          'Egress bandwidth serving video bytes',
+          'DNS queries',
+          'The metadata database',
+        ],
+        answer: 1,
+        why: 'Petabytes leaving the network dwarf everything — hence CDN economics.',
+      },
+    ],
+    cases: [
+      { title: 'Design YouTube', diff: 'H' },
+      { title: 'Design Dropbox', diff: 'M' },
+      { title: 'Any staff-level cost follow-up', diff: 'H' },
+    ],
+  },
 ];

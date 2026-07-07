@@ -193,4 +193,45 @@ export const SECURITY_TRICKS = [
       { title: 'Any security follow-up', diff: 'E' },
     ],
   },
+  {
+    id: 'security/authorization-models',
+    name: 'Authorization: RBAC, ABAC & tenancy',
+    when: 'AuthN said who they are — now WHAT may they touch, and how is that enforced?',
+    code: [
+      'RBAC: user → {{roles}} → permissions — coarse, easy to audit',
+      'ABAC: rules over {{attributes}} (owner == user, doc.org == user.org) — fine-grained',
+      'resource-ownership check on EVERY object access:',
+      '  WHERE id = ? AND {{owner_id}} = ?   ← the missing clause behind most breaches (IDOR)',
+      'multi-tenant isolation: tenant_id on every row + every query',
+      '  (or RLS policies / DB-per-tenant for hard isolation)',
+      'enforce at the {{service}} layer — the gateway can’t know object ownership',
+    ],
+    trade: {
+      pros: 'Concrete enforcement points beat "we’ll add permissions later"',
+      cons: 'ABAC/policy engines (relationship-based, Zanzibar-style) are their own subsystem at scale',
+    },
+    gotchas: [
+      'IDOR (change the id in the URL, get someone else’s data) is the #1 real-world authz bug — the WHERE clause is the fix',
+      'Gateway does authentication + coarse roles; object-level checks MUST live where the data is',
+      'Google Zanzibar / relationship tuples is the name-drop for "docs shared with folders shared with groups"',
+    ],
+    quiz: [
+      {
+        q: 'GET /invoices/12345 returning another customer’s invoice is a failure of…',
+        options: [
+          'Authentication',
+          'Object-level authorization (ownership/tenancy check on the query)',
+          'Encryption',
+          'Rate limiting',
+        ],
+        answer: 1,
+        why: 'The caller was authenticated fine — nobody checked the invoice was THEIRS.',
+      },
+    ],
+    cases: [
+      { title: 'Design a Multi-tenant SaaS', diff: 'H' },
+      { title: 'Design Google Drive sharing', diff: 'H' },
+      { title: 'Design an Auth Service', diff: 'M' },
+    ],
+  },
 ];

@@ -188,4 +188,45 @@ export const NETWORK_TRICKS = [
       { title: 'Design an API Platform', diff: 'M' },
     ],
   },
+  {
+    id: 'network/tcp-udp-quic',
+    name: 'TCP vs UDP vs QUIC',
+    when: 'Latency-sensitive transports — handshakes and head-of-line blocking decide it',
+    code: [
+      'TCP: reliable, ordered — costs a {{handshake}} RTT (+TLS ≈ 1-2 more)',
+      '  → keep-alive / connection {{reuse}} matters at scale',
+      'UDP: fire-and-forget — for traffic where late = {{worthless}}',
+      '  (live video, game state, VoIP) — app handles loss itself',
+      'TCP head-of-line blocking: one lost packet stalls {{everything}} behind it',
+      'QUIC (HTTP/3): UDP + TLS built-in, independent {{streams}} —',
+      '  0/1-RTT setup, no cross-stream HOL blocking, connection migration (mobile!)',
+    ],
+    trade: {
+      pros: 'Right transport per traffic class — reliability is not always a feature',
+      cons: 'UDP means you own retransmission/ordering wherever you DO need it',
+    },
+    gotchas: [
+      'The one-liner: "for live media, a retransmitted frame arrives too late to matter — UDP + FEC beats TCP"',
+      'HTTP/2 multiplexes streams but still shares ONE TCP pipe — QUIC is what actually fixes HOL blocking',
+      'QUIC connection migration = wifi→cellular without reconnect — the mobile-app detail worth naming',
+    ],
+    quiz: [
+      {
+        q: 'Live video streaming favors UDP-based transport because…',
+        options: [
+          'UDP is encrypted',
+          'A retransmitted late frame is useless — better to drop than to stall',
+          'TCP costs more money',
+          'UDP compresses video',
+        ],
+        answer: 1,
+        why: 'Freshness beats completeness for realtime media; TCP insists on completeness.',
+      },
+    ],
+    cases: [
+      { title: 'Design Zoom', diff: 'H' },
+      { title: 'Design a Multiplayer Game Backend', diff: 'H' },
+      { title: 'Design Live Streaming', diff: 'H' },
+    ],
+  },
 ];

@@ -230,4 +230,44 @@ export const CACHING_TRICKS = [
       { title: 'Design WhatsApp presence', diff: 'M' },
     ],
   },
+  {
+    id: 'caching/cache-tiers',
+    name: 'Cache tiers: local vs distributed',
+    when: 'One Redis hop is still 1 ms — sometimes you need nanoseconds, or Redis needs relief',
+    code: [
+      'L1: {{in-process}} memory (map/Caffeine) — ns access, per-instance,',
+      '  small, and {{inconsistent}} across the fleet (each pod its own copy)',
+      'L2: {{Redis/memcached}} — ms access, shared, bigger, one source',
+      'L1 for: hot configs, feature flags, top-{{100}} celebrity objects',
+      'invalidation for L1: short TTLs (seconds) or a {{pub/sub}} broadcast bust',
+      'browser/CDN above, DB below — count your cache LAYERS out loud',
+    ],
+    trade: {
+      pros: 'L1 absorbs the hottest keys for free and shields Redis from hot-key melt',
+      cons: 'N pods = N possibly-different L1 values — bound the staleness window explicitly',
+    },
+    gotchas: [
+      'The hot-key endgame: when one Redis key takes 500k reads/s, per-pod L1 with a 1-2 s TTL is THE fix',
+      'State the layers when asked "where is this cached?" — browser → CDN → L1 → L2 → DB buffer pool',
+      'Feature flags are the canonical L1 case: read every request, changed rarely, seconds of staleness fine',
+    ],
+    quiz: [
+      {
+        q: 'A single celebrity-profile key overwhelming Redis is best absorbed by…',
+        options: [
+          'A bigger Redis box',
+          'Per-instance in-process caches with a short TTL in front of Redis',
+          'Moving it to the database',
+          'Longer Redis TTLs',
+        ],
+        answer: 1,
+        why: 'The fleet answers from local memory; Redis sees one read per pod per TTL instead of the world.',
+      },
+    ],
+    cases: [
+      { title: 'Design Twitter', diff: 'M' },
+      { title: 'Design a Feature Flag Service', diff: 'M' },
+      { title: 'Design a Configuration Service', diff: 'M' },
+    ],
+  },
 ];

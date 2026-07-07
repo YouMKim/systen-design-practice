@@ -2,7 +2,7 @@
 
 A browser game that drills **senior-level system design interviews** into memory with real spaced repetition — the third game in the family ([terminal-skills-game](https://github.com/YouMKim/terminal-skills-game), [leetcode-pattern-practice](https://github.com/YouMKim/leetcode-pattern-practice)).
 
-**86 concepts · 15 worlds · 5 exercise types · FSRS scheduling · Google sign-in with cross-device sync.** No build step, no dependencies.
+**104 concepts · 17 worlds · 5 exercise types · FSRS scheduling · Google sign-in with cross-device sync.** No build step, no dependencies.
 
 ## How it works
 
@@ -22,20 +22,21 @@ A browser game that drills **senior-level system design interviews** into memory
 **The Fundamentals:**
 | World | Concepts |
 |---|---|
-| 📏 Estimation & Numbers | latency ladder · powers & sizes · DAU→QPS math · storage math · bandwidth & 80/20 |
+| 📏 Estimation & Numbers | latency ladder · powers & sizes · DAU→QPS math · storage math · bandwidth & 80/20 · cloud cost instincts |
 | 🧭 The Interview Framework | requirements interrogation · estimation that earns minutes · API contracts · the high-level pass · deep dives & the senior close |
-| 🗄️ Storage Choices | SQL vs NoSQL · NoSQL taxonomy · indexes · LSM vs B-tree · blob + metadata pattern |
+| 🗄️ Storage Choices | SQL vs NoSQL · NoSQL taxonomy · indexes · LSM vs B-tree · blob + metadata · **ACID & isolation levels** · connection pooling · denormalization · query-first modeling |
 | 🔁 Replication & Consistency | leader-follower · quorums (W+R>N) · CAP/PACELC per feature · consistency spectrum · failover traps · multi-region active-active |
 | 🧩 Partitioning & Scaling | up vs out · sharding strategies · consistent hashing · hot keys · online resharding |
 
 **The Building Blocks:**
 | World | Concepts |
 |---|---|
-| ⚡ Caching | cache-aside · write-through/back/around · eviction & TTL · **stampede** · CDN · Redis toolbox |
+| ⚡ Caching | cache-aside · write-through/back/around · eviction & TTL · **stampede** · CDN · Redis toolbox · local vs distributed tiers |
 | 📨 Queues & Streaming | why queues · Kafka model · delivery semantics · retries & DLQ · backpressure · webhook delivery |
-| 🌐 Networking & APIs | L4/L7 balancing · DNS/anycast · REST vs gRPC vs GraphQL · WebSocket vs SSE · API gateway |
+| 🌐 Networking & APIs | L4/L7 balancing · DNS/anycast · REST vs gRPC vs GraphQL · WebSocket vs SSE · API gateway · TCP/UDP/QUIC |
 | 🛡️ Reliability | rate-limiting algorithms · circuit breaker · timeouts/retries/idempotency · shedding & bulkheads · nines & SLOs · observability · safe deploys |
-| 🔐 Auth & Security | sessions vs JWT · OAuth/OIDC · request signing · encryption & secrets · edge protection |
+| 🔐 Auth & Security | sessions vs JWT · OAuth/OIDC · request signing · encryption & secrets · edge protection · RBAC/ABAC & tenancy |
+| 🏗️ Architecture & Compute | monolith vs microservices · VM/container/serverless · autoscaling & headroom · proxies & service mesh · cells & shuffle sharding |
 
 **The Deep Cuts:**
 | World | Concepts |
@@ -49,6 +50,7 @@ A browser game that drills **senior-level system design interviews** into memory
 |---|---|
 | 🏟️ Classic Systems I | URL shortener · news-feed fan-out · chat · notifications · rate limiter · job scheduler |
 | 🏆 Classic Systems II | video platform · web crawler · ride matching · ticket booking · collaborative editing · file sync (Dropbox) · payments & ledger |
+| 🏗 Classic Systems III: Infra | distributed cache · Dynamo-style KV store · ad click aggregator · metrics system · stock exchange |
 
 ## Play
 

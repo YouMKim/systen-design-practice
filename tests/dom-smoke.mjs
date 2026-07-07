@@ -105,12 +105,12 @@ const { trickById } = await import('../js/content/index.js');
 await import('../js/main.js');
 
 ok(appEl.innerHTML.includes('SYSTEM DESIGN GRIMOIRE'), 'home renders title');
-ok(appEl.querySelectorAll('.world-card').length === 15, 'home shows 15 worlds');
+ok(appEl.querySelectorAll('.world-card').length === 17, 'home shows 17 worlds');
 
 // --- learn flow: caching/cache-aside ----------------------------------------------------
 
 location.hash = 'world/caching';
-ok(appEl.querySelectorAll('.trick-row').length === 6, 'caching world lists 6 concepts');
+ok(appEl.querySelectorAll('.trick-row').length === 7, 'caching world lists 7 concepts');
 
 location.hash = 'trick/caching/0'; // Cache-aside
 ok(appEl.innerHTML.includes('Cache-aside'), 'concept view renders');

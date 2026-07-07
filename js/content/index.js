@@ -13,8 +13,10 @@ import { SECURITY_TRICKS } from './block-security.js';
 import { PRIMITIVES_TRICKS } from './deep-primitives.js';
 import { SEARCH_TRICKS } from './deep-search.js';
 import { DATA_TRICKS } from './deep-data.js';
+import { ARCHITECTURE_TRICKS } from './block-architecture.js';
 import { ARENA1_TRICKS } from './arena-classics.js';
 import { ARENA2_TRICKS } from './arena-advanced.js';
+import { ARENA3_TRICKS } from './arena-infra.js';
 
 export const WORLDS = [
   // The Fundamentals — the spine of every interview
@@ -29,6 +31,7 @@ export const WORLDS = [
   { id: 'network', name: 'Networking & APIs', icon: '🌐', group: 'The Building Blocks', tricks: NETWORK_TRICKS },
   { id: 'reliability', name: 'Reliability Patterns', icon: '🛡️', group: 'The Building Blocks', tricks: RELIABILITY_TRICKS },
   { id: 'security', name: 'Auth & Security', icon: '🔐', group: 'The Building Blocks', tricks: SECURITY_TRICKS },
+  { id: 'arch', name: 'Architecture & Compute', icon: '🏗️', group: 'The Building Blocks', tricks: ARCHITECTURE_TRICKS },
   // The Deep Cuts — where senior loops go
   { id: 'primitives', name: 'Distributed Primitives', icon: '🧮', group: 'The Deep Cuts', tricks: PRIMITIVES_TRICKS },
   { id: 'search', name: 'Search & Specialized Storage', icon: '🔎', group: 'The Deep Cuts', tricks: SEARCH_TRICKS },
@@ -36,6 +39,7 @@ export const WORLDS = [
   // The Arena — classic questions' key pointers
   { id: 'arena1', name: 'Classic Systems I', icon: '🏟️', group: 'The Arena', tricks: ARENA1_TRICKS },
   { id: 'arena2', name: 'Classic Systems II', icon: '🏆', group: 'The Arena', tricks: ARENA2_TRICKS },
+  { id: 'arena3', name: 'Classic Systems III: Infra', icon: '🏗', group: 'The Arena', tricks: ARENA3_TRICKS },
 ];
 
 export const ALL_TRICKS = WORLDS.flatMap((w) => w.tricks);

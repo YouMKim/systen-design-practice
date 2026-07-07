@@ -192,4 +192,166 @@ export const STORAGE_TRICKS = [
       { title: 'Design YouTube', diff: 'H' },
     ],
   },
+  {
+    id: 'storage/acid-isolation',
+    name: 'ACID & isolation levels',
+    when: 'Two transactions touch the same rows — what anomalies can users actually see?',
+    code: [
+      'read committed (PG default): no dirty reads, but two reads may {{differ}}',
+      'repeatable read / snapshot: my txn sees one frozen {{snapshot}}',
+      'serializable: as if txns ran {{one at a time}} — costs retries/aborts',
+      'the classic bug at ANY level below serializable: {{lost update}}',
+      '  (read balance → both compute → both write; one vanishes)',
+      'fixes: SELECT ... {{FOR UPDATE}} (pessimistic) or',
+      '  UPDATE ... WHERE version = v (optimistic, retry on 0 rows)',
+    ],
+    trade: {
+      pros: 'Naming the anomaly + the fix beats reciting the acronym',
+      cons: 'Serializable everywhere murders throughput — pay it only where money moves',
+    },
+    gotchas: [
+      'The inventory/balance follow-up is ALWAYS this card: "two buyers, one item" → row lock or version check',
+      'Isolation levels are per-transaction — strict for checkout, default for browsing',
+      'Optimistic wins under low contention (no lock waits); pessimistic wins under high contention (no retry storms)',
+    ],
+    quiz: [
+      {
+        q: 'Two concurrent "read count, add 1, write count" transactions at read-committed produce…',
+        options: [
+          'count + 2, always',
+          'Possibly count + 1 — a lost update, invisible to both writers',
+          'A deadlock, always',
+          'A dirty read',
+        ],
+        answer: 1,
+        why: 'Both read the same snapshot value; the second write silently overwrites the first.',
+      },
+    ],
+    cases: [
+      { title: 'Design Ticketmaster', diff: 'H' },
+      { title: 'Design a Payment System', diff: 'H' },
+      { title: 'Design an Inventory System', diff: 'M' },
+    ],
+  },
+  {
+    id: 'storage/connection-pooling',
+    name: 'Connection pooling (the multiplier trap)',
+    when: 'The silent killer behind "we scaled the app tier and the DB fell over"',
+    code: [
+      'DB connections are EXPENSIVE (memory + process per conn) —',
+      '  Postgres tops out around {{a few hundred}} healthy connections',
+      'the trap: 200 app pods × 20 conns each = {{4,000}} connections → meltdown',
+      'fix: per-service pools sized small + a shared pooler',
+      '  ({{PgBouncer}}/RDS Proxy) multiplexing many clients over few conns',
+      'pool size rule of thumb: ~{{2×}} DB cores, not hundreds',
+      'serverless makes it WORSE (a pool per lambda instance) — pooler mandatory',
+    ],
+    trade: {
+      pros: 'Catching this trap unprompted is a strong production-scars signal',
+      cons: 'Transaction-mode pooling breaks session state (prepared stmts, temp tables)',
+    },
+    gotchas: [
+      'More connections ≠ more throughput — beyond core count they just queue inside the DB, slower',
+      'Every "autoscale the app tier" answer should mention what that does to DB connections',
+      'Exhausted pool symptoms: timeouts at the APP while the DB looks idle — the classic confusing page',
+    ],
+    quiz: [
+      {
+        q: 'Scaling from 20 to 200 app instances most immediately threatens…',
+        options: [
+          'The load balancer',
+          'The database’s connection capacity (10× the connections)',
+          'DNS',
+          'The cache hit rate',
+        ],
+        answer: 1,
+        why: 'Connections multiply with instance count — poolers exist to break that multiplication.',
+      },
+    ],
+    cases: [
+      { title: 'Any autoscaling follow-up', diff: 'M' },
+      { title: 'Design a URL Shortener', diff: 'E' },
+      { title: 'Serverless architecture follow-ups', diff: 'M' },
+    ],
+  },
+  {
+    id: 'storage/denormalization',
+    name: 'Denormalization & precomputation',
+    when: 'The read path can’t afford joins/aggregates — move the work to write time',
+    code: [
+      'normalize for {{writes}}/integrity · denormalize for {{reads}}/speed',
+      'copy hot fields onto rows (author_name on posts) — accept {{update}} fan-out',
+      'counter columns (like_count) instead of COUNT(*) — update via {{async}} events',
+      'materialized views: precomputed query results, refreshed on schedule/CDC',
+      'the feed cache IS denormalization — precomputed per-{{user}} read models',
+      'rule: read:write 100:1 means pay once at write, save 100 times at read',
+    ],
+    trade: {
+      pros: 'Reads become O(1) lookups of precomputed answers',
+      cons: 'Every copy is a consistency liability — updates must find them all',
+    },
+    gotchas: [
+      '"How do you keep the copies in sync?" — CDC/events, plus a repair job for drift; have the answer ready',
+      'COUNT(*) on a hot table in the request path is the smell this card removes',
+      'Renames (user changes display name) are the stress test — enumerate where the copies live',
+    ],
+    quiz: [
+      {
+        q: 'like_count as a column (vs COUNT(*) at read) trades…',
+        options: [
+          'Storage for CPU',
+          'Write-time update cost + drift risk for O(1) reads',
+          'Consistency for security',
+          'Nothing — it is strictly better',
+        ],
+        answer: 1,
+        why: 'Precomputation is a loan: reads get rich, writes and consistency pay the interest.',
+      },
+    ],
+    cases: [
+      { title: 'Design Twitter', diff: 'M' },
+      { title: 'Design Instagram', diff: 'M' },
+      { title: 'Design a Leaderboard', diff: 'M' },
+    ],
+  },
+  {
+    id: 'storage/query-first-modeling',
+    name: 'Query-first modeling (wide-column)',
+    when: 'Cassandra/DynamoDB schemas — you model the QUERIES, not the entities',
+    code: [
+      'start from the access patterns, design one {{table}} per query shape',
+      'partition key = the {{equality}} filter (user_id) — locates the shard',
+      'clustering/sort key = the range/order (created_at {{DESC}}) — order within it',
+      '"messages by chat, newest first" → PK: chat_id, SK: {{message_id desc}}',
+      'no joins, no ad-hoc queries — need a new access path? {{duplicate}} the data',
+      'keep partitions bounded: bucket unbounded streams (chat_id + {{month}})',
+    ],
+    trade: {
+      pros: 'Every query is a single-partition read at predictable single-digit ms',
+      cons: 'Rigid — a new query pattern means a new table + backfill',
+    },
+    gotchas: [
+      'The inversion to say out loud: "in SQL I model entities then query; here I list queries then model"',
+      'Unbounded partitions (one chat forever) eventually hit partition limits — time-bucketing is the standard fix',
+      'DynamoDB single-table + GSIs are this same idea — a GSI is a managed duplicate with different keys',
+    ],
+    quiz: [
+      {
+        q: 'In wide-column stores, adding a brand-new query pattern usually means…',
+        options: [
+          'Adding an index',
+          'Writing the data again into a new table/GSI shaped for that query',
+          'Using a JOIN',
+          'It is impossible',
+        ],
+        answer: 1,
+        why: 'Duplication-by-design replaces query flexibility — storage is the price of speed.',
+      },
+    ],
+    cases: [
+      { title: 'Design WhatsApp', diff: 'M' },
+      { title: 'Design a Metrics System', diff: 'M' },
+      { title: 'Design DynamoDB-backed APIs', diff: 'M' },
+    ],
+  },
 ];

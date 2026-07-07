@@ -227,8 +227,8 @@ function approx(actual, expected, tol, label) {
   const errs = validateAll(WORLDS);
   for (const e of errs) console.error(`  content: ${e}`);
   eq(errs.length, 0, 'content passes schema validation');
-  eq(WORLDS.length, 15, 'content has 15 worlds');
-  eq(ALL_TRICKS.length, 86, 'content has 86 concepts');
+  eq(WORLDS.length, 17, 'content has 17 worlds');
+  eq(ALL_TRICKS.length, 104, 'content has 104 concepts');
   ok(WORLDS.every((w) => w.tricks.length >= 5), 'content ≥5 tricks per world');
 
   // every trick supports cloze + full-type + match, and rotation never crashes
