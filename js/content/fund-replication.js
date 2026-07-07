@@ -191,4 +191,46 @@ export const REPLICATION_TRICKS = [
       { title: 'Design a Job Scheduler', diff: 'M' },
     ],
   },
+  {
+    id: 'replication/multi-region',
+    name: 'Multi-region: active-passive vs active-active',
+    when: 'Global latency targets or region-level disaster recovery — the follow-up after any single-region design',
+    code: [
+      'active-passive: one region writes, standby replicates —',
+      '  simple, but failover loses async-lag writes and takes {{minutes}}',
+      'active-active: every region accepts writes —',
+      '  low latency everywhere, but concurrent cross-region writes {{conflict}}',
+      'conflict strategies: partition users by {{home region}} (best),',
+      '  CRDTs/merge rules, or last-write-wins (lossy — say so)',
+      'data residency (GDPR): some data may not {{leave}} its region',
+      'static stability: each region sized to absorb another’s traffic',
+    ],
+    trade: {
+      pros: 'Survives region loss and serves users at local latency',
+      cons: 'Active-active turns every write into a distributed-conflict question',
+    },
+    gotchas: [
+      'The senior default: active-active for stateless tiers, home-region partitioning for data — full multi-master is rarely worth it',
+      'Failover drills: an untested passive region is a hope, not a plan',
+      'Cross-region replication ~100 ms — synchronous cross-region writes murder latency; async is the norm, lag is the cost',
+    ],
+    quiz: [
+      {
+        q: 'The cleanest way to avoid write conflicts in active-active is…',
+        options: [
+          'Faster replication',
+          'Partition each user’s writes to a single home region',
+          'Last-write-wins everywhere',
+          'Synchronous global commits',
+        ],
+        answer: 1,
+        why: 'No concurrent writers per key = no conflicts — geography becomes the shard key.',
+      },
+    ],
+    cases: [
+      { title: 'Design Netflix', diff: 'H' },
+      { title: 'Any "what about a region outage?" follow-up', diff: 'H' },
+      { title: 'Design a Global Payment System', diff: 'H' },
+    ],
+  },
 ];

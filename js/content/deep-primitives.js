@@ -191,4 +191,45 @@ export const PRIMITIVES_TRICKS = [
       { title: 'Design a Service Registry', diff: 'M' },
     ],
   },
+  {
+    id: 'primitives/2pc-saga-outbox',
+    name: 'Distributed transactions: 2PC vs sagas',
+    when: 'One business action must update multiple services/databases — and you can’t wrap them in one transaction',
+    code: [
+      '2PC: coordinator asks all to {{prepare}}, then commit —',
+      '  atomic, but blocks everyone if the coordinator {{dies}} · rarely used across services',
+      'saga: sequence of LOCAL transactions + {{compensating}} actions on failure',
+      '  (reserve seat → charge card → FAIL → release seat)',
+      'orchestration (central state machine) vs choreography (events) — prefer {{orchestration}} for clarity',
+      'outbox pattern: write business row + event in ONE local txn;',
+      '  a relay publishes the {{outbox}} row → no dual-write race',
+    ],
+    trade: {
+      pros: 'Sagas keep services autonomous and available; outbox makes events reliable',
+      cons: 'Compensations are business logic — "un-send an email" doesn’t exist',
+    },
+    gotchas: [
+      'The interview line: "avoid distributed transactions; if forced, saga with compensation — 2PC only inside one database cluster"',
+      'Sagas are eventually consistent mid-flight — name an intermediate state a user might see',
+      'Outbox is the answer to "how do you atomically update the DB AND publish to Kafka?"',
+    ],
+    quiz: [
+      {
+        q: 'The core weakness of 2PC across microservices is…',
+        options: [
+          'It is eventually consistent',
+          'Participants hold locks while blocked on a coordinator that may never return',
+          'It loses data',
+          'It needs Kafka',
+        ],
+        answer: 1,
+        why: 'A stuck coordinator freezes every participant — availability coupled to one box.',
+      },
+    ],
+    cases: [
+      { title: 'Design a Payment System', diff: 'H' },
+      { title: 'Design Ticketmaster', diff: 'H' },
+      { title: 'Design an Order System', diff: 'M' },
+    ],
+  },
 ];

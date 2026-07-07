@@ -186,4 +186,83 @@ export const RELIABILITY_TRICKS = [
       { title: 'Design a Monitoring System', diff: 'M' },
     ],
   },
+  {
+    id: 'reliability/observability',
+    name: 'Observability: metrics, logs, traces',
+    when: 'Close any design with "how do we know it works?" — BEFORE the interviewer asks',
+    code: [
+      'three pillars: {{metrics}} (numbers over time) · logs (events) ·',
+      '  {{traces}} (one request across services, via propagated trace ids)',
+      'RED per service: {{Rate}}, Errors, Duration (p50/p99)',
+      'alert on {{symptoms}} (SLO burn: user-facing latency/errors),',
+      '  not causes (CPU%) — dashboards for causes',
+      'plus the system-specific ones: queue depth, cache hit rate, replication lag',
+    ],
+    trade: {
+      pros: 'Volunteering the monitoring story signals you have operated systems, not just drawn them',
+      cons: 'High-cardinality metrics and 100% tracing get expensive — sample',
+    },
+    gotchas: [
+      'Name the 3-4 metrics THIS design lives by: "for the feed: fan-out lag, cache hit rate, p99 read"',
+      'Trace-id propagation through queues is the detail most people miss — carry it in message headers',
+      'Alert fatigue: every alert must be actionable or it trains people to ignore pages',
+    ],
+    quiz: [
+      {
+        q: 'Alerting on p99 latency rather than CPU% is better because…',
+        options: [
+          'CPU metrics are inaccurate',
+          'It measures what users feel — causes vary, symptoms are the contract',
+          'It is cheaper',
+          'p99 is easier to compute',
+        ],
+        answer: 1,
+        why: 'High CPU with happy users needs no page; slow users with idle CPUs does.',
+      },
+    ],
+    cases: [
+      { title: 'Every interview close', diff: 'E' },
+      { title: 'Design a Metrics System', diff: 'M' },
+      { title: 'Any "how do you operate this?" follow-up', diff: 'M' },
+    ],
+  },
+  {
+    id: 'reliability/safe-deploys',
+    name: 'Safe deploys: canary, blue-green, flags',
+    when: 'The "how do you ship changes without breaking it?" follow-up — an operations senior signal',
+    code: [
+      'canary: route {{1-5%}} of traffic to the new version, watch',
+      '  error/latency deltas, then ramp — automatic {{rollback}} on regression',
+      'blue-green: two full environments, {{instant}} cutover and rollback',
+      'feature flags: decouple {{deploy}} from release — ship dark, enable gradually',
+      'schema changes: expand → migrate → contract ({{backwards}}-compatible steps)',
+    ],
+    trade: {
+      pros: 'Blast radius of a bad change drops from everyone to a percent',
+      cons: 'Two versions run simultaneously — code and schema must tolerate it',
+    },
+    gotchas: [
+      'The expand/contract migration dance is the answer to "how do you change a column with zero downtime?"',
+      'Flags accumulate into config debt — mention cleanup discipline',
+      'Canary needs real comparison metrics (same traffic mix) or it green-lights bad builds',
+    ],
+    quiz: [
+      {
+        q: 'Renaming a DB column with zero downtime requires…',
+        options: [
+          'A maintenance window',
+          'Expand (add new column, dual-write) → backfill → switch reads → contract (drop old)',
+          'Blue-green databases',
+          'It cannot be done',
+        ],
+        answer: 1,
+        why: 'Each step is backwards-compatible with the running version — no atomic flip needed.',
+      },
+    ],
+    cases: [
+      { title: 'Any "how do you deploy?" follow-up', diff: 'M' },
+      { title: 'Design a Feature Flag Service', diff: 'M' },
+      { title: 'Design CI/CD Infrastructure', diff: 'M' },
+    ],
+  },
 ];

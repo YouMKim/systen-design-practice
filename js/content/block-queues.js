@@ -197,4 +197,44 @@ export const QUEUES_TRICKS = [
       { title: 'Design a Log Pipeline', diff: 'M' },
     ],
   },
+  {
+    id: 'queues/webhook-delivery',
+    name: 'Webhook delivery (provider side)',
+    when: 'Your platform must notify customer servers of events — Stripe-style, at scale',
+    code: [
+      'event → per-{{endpoint}} queue → delivery workers (HTTP POST)',
+      '{{sign}} every payload (HMAC) so receivers can verify authenticity',
+      'retry failed deliveries: exponential backoff over {{days}},',
+      '  then disable the endpoint + notify the owner',
+      'no ordering guarantee — consumers use event {{ids}} + timestamps',
+      'give customers: delivery logs, manual {{replay}}, test events',
+    ],
+    trade: {
+      pros: 'Push semantics without customers polling your API',
+      cons: 'Customer endpoints are slow/broken/hostile — isolate per endpoint',
+    },
+    gotchas: [
+      'One dead customer endpoint must not clog everyone — per-endpoint queues/bulkheads',
+      'Receivers WILL get duplicates (at-least-once) — document idempotent consumption by event id',
+      'Timeout tight (~5 s) and never follow redirects — you are calling untrusted servers',
+    ],
+    quiz: [
+      {
+        q: 'Per-endpoint delivery queues exist because…',
+        options: [
+          'HTTP requires it',
+          'One slow customer would otherwise block deliveries to everyone',
+          'Signatures need isolation',
+          'It reduces cost',
+        ],
+        answer: 1,
+        why: 'Bulkheading applied to webhooks — a classic noisy-neighbor defense.',
+      },
+    ],
+    cases: [
+      { title: 'Design Stripe Webhooks', diff: 'M' },
+      { title: 'Design a Webhook System', diff: 'M' },
+      { title: 'Design a Payment System', diff: 'H' },
+    ],
+  },
 ];

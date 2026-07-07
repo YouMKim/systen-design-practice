@@ -197,4 +197,84 @@ export const SEARCH_TRICKS = [
       { title: 'Design a Log Pipeline', diff: 'M' },
     ],
   },
+  {
+    id: 'search/heavy-hitters',
+    name: 'Heavy hitters & top-K (count-min sketch)',
+    when: 'Trending topics / most-played / top searches — exact counting of everything is off the table',
+    code: [
+      'count-min sketch: fixed {{KBs}} of counters, d hash rows —',
+      '  overestimates only (never under) · width trades memory vs error',
+      'top-K: sketch counts + a min-{{heap}} of the current K leaders',
+      'windowing: one sketch per {{time bucket}} (e.g. minute), merge last N',
+      'exact-when-it-matters: shortlist from the sketch, verify hot ones exactly',
+      'shard by item hash → each node tracks local top-K → {{merge}} centrally',
+    ],
+    trade: {
+      pros: 'Bounded memory over unbounded streams, tunable error',
+      cons: 'Approximate — collisions inflate rare items; not for billing',
+    },
+    gotchas: [
+      'Say the direction of error: counts can only be OVERestimated — safe for "is this trending?"',
+      'The per-minute-bucket trick gives sliding windows without decaying counters',
+      'This is the expected core of "Design Trending Topics" — sketch + heap + windows',
+    ],
+    quiz: [
+      {
+        q: 'Count-min sketch errors are always…',
+        options: [
+          'Underestimates',
+          'Overestimates — hash collisions only ADD phantom counts',
+          'Random in both directions',
+          'Zero for hot items',
+        ],
+        answer: 1,
+        why: 'Each cell is a sum over colliding keys; taking the min across rows bounds but never reverses it.',
+      },
+    ],
+    cases: [
+      { title: 'Design Trending Topics', diff: 'H' },
+      { title: 'Design Top-K Songs', diff: 'M' },
+      { title: 'Design an Ad Click Aggregator', diff: 'M' },
+    ],
+  },
+  {
+    id: 'search/vector-ann',
+    name: 'Vector search (embeddings + ANN)',
+    when: 'Semantic search, recommendations, RAG — the 2026-era follow-up to keyword search',
+    code: [
+      'embed items/queries → high-dim {{vectors}} (an ML model does this)',
+      'exact nearest-neighbor is O(n) per query → use {{ANN}} indexes:',
+      '  HNSW (graph, fast + memory-hungry) or IVF (cluster then probe)',
+      'stores: {{pgvector}} (start here), or dedicated (Pinecone/Milvus) at scale',
+      'hybrid search: keyword (BM25) + vector scores {{fused}}, then rerank',
+      'index rebuilds/updates lag — treat like any derived replica ({{CDC}})',
+    ],
+    trade: {
+      pros: 'Finds "similar meaning" where inverted indexes only find matching words',
+      cons: 'ANN is approximate; recall/latency/memory form a three-way dial',
+    },
+    gotchas: [
+      '"Just use pgvector until the math says otherwise" mirrors the SQL-first instinct — reviewers like it',
+      'Filters + vector search interact badly (filter first or search first?) — name the tension',
+      'Embedding model changes invalidate the whole index — version your embeddings',
+    ],
+    quiz: [
+      {
+        q: 'ANN indexes like HNSW exist because…',
+        options: [
+          'Exact vector comparison is impossible',
+          'Exact nearest-neighbor scans every vector — linear per query at any scale',
+          'They compress vectors',
+          'SQL cannot store arrays',
+        ],
+        answer: 1,
+        why: 'Approximate graphs/clusters turn O(n) scans into sub-linear hops at slight recall cost.',
+      },
+    ],
+    cases: [
+      { title: 'Design Semantic Search', diff: 'M' },
+      { title: 'Design a Recommendation System', diff: 'H' },
+      { title: 'Design a RAG Pipeline', diff: 'M' },
+    ],
+  },
 ];

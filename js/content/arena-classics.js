@@ -200,4 +200,45 @@ export const ARENA1_TRICKS = [
       { title: 'Design a Public API', diff: 'M' },
     ],
   },
+  {
+    id: 'arena1/job-scheduler',
+    name: 'Job scheduler key points',
+    when: 'Delayed jobs, cron at scale, "send this in 24 h" — deceptively simple, senior favorite',
+    code: [
+      'due-time index: Redis {{ZSET}} scored by run_at, or SQL',
+      '  WHERE run_at <= now() ... FOR UPDATE {{SKIP LOCKED}} (poll each second)',
+      'ready jobs → {{queue}} → worker fleet (scheduling ≠ execution)',
+      'exactly-once attempt: claim with a {{lease}} (visibility timeout);',
+      '  crash → lease expires → retried — so handlers must be {{idempotent}}',
+      'cron syntax → materialize the NEXT run only, reschedule after firing',
+      'misfire policy (scheduler was down): run once now vs skip — per job',
+    ],
+    trade: {
+      pros: 'Covers leases, idempotency, and queue separation in one tidy design',
+      cons: 'Second-precision at 100M jobs needs sharded pollers — say how (partition by time bucket)',
+    },
+    gotchas: [
+      'SKIP LOCKED is the SQL magic that lets many pollers share one table without stampeding',
+      'Separate "due" from "run": the scheduler enqueues; workers execute — scale independently',
+      'Recurring jobs: never materialize infinite futures — compute next-run lazily',
+    ],
+    quiz: [
+      {
+        q: 'FOR UPDATE SKIP LOCKED lets multiple pollers…',
+        options: [
+          'Read faster',
+          'Each claim different due rows without blocking or double-claiming',
+          'Avoid transactions',
+          'Delete jobs safely',
+        ],
+        answer: 1,
+        why: 'Locked rows are skipped, not waited on — parallel consumers, zero contention.',
+      },
+    ],
+    cases: [
+      { title: 'Design a Job Scheduler', diff: 'M' },
+      { title: 'Design a Distributed Cron', diff: 'M' },
+      { title: 'Design Reminder Notifications', diff: 'M' },
+    ],
+  },
 ];

@@ -203,4 +203,86 @@ export const ARENA2_TRICKS = [
       { title: 'Design a Collaborative Whiteboard', diff: 'M' },
     ],
   },
+  {
+    id: 'arena2/file-sync',
+    name: 'File sync (Dropbox) key points',
+    when: 'Sync gigabyte files across devices without re-uploading gigabytes',
+    code: [
+      'split files into ~{{4 MB}} chunks · address each by its',
+      '  content {{hash}} (chunk id = SHA-256)',
+      'delta sync: upload only {{changed}} chunks; a file = list of chunk ids',
+      'dedupe: identical chunks stored ONCE — even across {{users}}',
+      'metadata DB: file → version → chunk list · blobs in object storage',
+      'change notify: server → devices via {{long-poll}}/push, then fetch deltas',
+      'conflicts: never merge silently — create a {{conflicted copy}}',
+    ],
+    trade: {
+      pros: 'Chunking turns huge-file sync into small-diff sync + free dedupe',
+      cons: 'Chunk bookkeeping and versions make the metadata DB the real system',
+    },
+    gotchas: [
+      'The chunk-hash insight carries the whole interview: storage, bandwidth, AND dedupe fall out of it',
+      'Fixed chunk boundaries break on inserts — mention content-defined chunking (rolling hash) as the fix',
+      'The "conflicted copy" answer beats clever merging — user files are not CRDTs',
+    ],
+    quiz: [
+      {
+        q: 'Content-addressed chunks give deduplication for free because…',
+        options: [
+          'Hashes are small',
+          'Identical content always produces the same chunk id — store once, reference many',
+          'Compression works better',
+          'S3 requires it',
+        ],
+        answer: 1,
+        why: 'The hash IS the identity — a thousand copies of the same PDF cost one blob.',
+      },
+    ],
+    cases: [
+      { title: 'Design Dropbox', diff: 'M' },
+      { title: 'Design Google Drive', diff: 'M' },
+      { title: 'Design a Backup Service', diff: 'M' },
+    ],
+  },
+  {
+    id: 'arena2/payments',
+    name: 'Payment system key points',
+    when: 'Money moves — idempotency, an immutable ledger, and reconciliation carry the interview',
+    code: [
+      'idempotency record per key: {{state machine}} (started → succeeded/failed),',
+      '  durable + strongly consistent — retry returns the {{stored}} result',
+      'double-entry {{ledger}}: immutable credit+debit pairs that sum to zero;',
+      '  balances are DERIVED, never edited in place',
+      'PSP (Stripe/bank) is async: submit → {{webhook}} result → update saga',
+      'reconciliation job: your ledger vs PSP {{reports}}, daily — mismatches alert',
+      'exactly-once EFFECT = at-least-once retries + idempotency, everywhere',
+    ],
+    trade: {
+      pros: 'The domain where CP choices, sagas, and idempotency all become mandatory',
+      cons: 'Every simplification you make will be probed — money forgives nothing',
+    },
+    gotchas: [
+      'The staff-level detail: idempotency is a durable state machine, not a cache lookup — in-flight keys must block/return, not re-execute',
+      '"Why a ledger instead of a balance column?" — auditability, no lost updates, derived balances can be rebuilt',
+      'Timeout to the PSP is UNKNOWN, not failed — query or wait for the webhook; never blind-retry a charge',
+    ],
+    quiz: [
+      {
+        q: 'A payment request times out at the PSP. The correct next move is…',
+        options: [
+          'Retry the charge immediately',
+          'Mark it failed',
+          'Treat it as unknown — poll status / await the webhook before any retry',
+          'Refund it',
+        ],
+        answer: 2,
+        why: 'The charge may have succeeded — blind retry is the double-charge bug idempotency exists to stop.',
+      },
+    ],
+    cases: [
+      { title: 'Design a Payment System', diff: 'H' },
+      { title: 'Design Stripe', diff: 'H' },
+      { title: 'Design a Banking Ledger', diff: 'H' },
+    ],
+  },
 ];
